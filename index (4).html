@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrim Harvenstar Bracket</title>
+<meta name="claude:search" content="Bracket turnamen interaktif Scrim Harvenstar untuk 17 tim dengan sistem gugur. Klik tim pemenang atau isi skor agar tim maju sampai Grand Final. Tampilan gelap bergaya esports dengan aksen biru dan emas.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a1322;color:#fff;font-family:Inter,system-ui,sans-serif;min-height:100vh;background-image:linear-gradient(#5ac8ff0a 1px,transparent 1px),linear-gradient(90deg,#5ac8ff0a 1px,transparent 1px),radial-gradient(circle at 50% 0,#163052,#0a1322 70%);background-size:120px 120px,120px 120px,100% 100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:24px 12px 8px}
+header .cup{font-size:28px}
+h1{font:800 clamp(26px,4vw,42px)/1.15 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.5px}
+.sub{display:flex;align-items:center;justify-content:center;gap:18px;color:#35c8f2;font-weight:800;font-size:clamp(18px,2.4vw,28px)}
+.sub:before,.sub:after{content:"";width:min(180px,18vw);height:4px;background:linear-gradient(90deg,transparent,#35c8f2)}
+.sub:after{transform:scaleX(-1)}
+.bar{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px;color:#9fb0c6}
+.bar button{background:#1b2a42;color:#fff;border:1px solid #4a5d7a;border-radius:6px;padding:7px 14px;cursor:pointer;font:600 13px inherit}
+.bar button:hover{border-color:#35c8f2}
+</style>
+<header>
+  <div class="cup">🏆</div>
+  <h1>SCRIM HARVENSTAR</h1>
+  <div class="sub">17 TEAMS</div>
+  <div class="bar"><span>Klik nama tim pemenang, atau isi skornya</span><button id="shuffle">🔀 Acak tim</button><button id="orig">Urutan awal</button><button id="reset">Reset bracket</button></div>
+</header>
+<style>
+#wrap{overflow-x:auto;padding:12px 0 32px}
+#fit{margin:0 auto;position:relative}
+#stage{width:1344px;height:580px;position:relative;transform-origin:0 0}
+.col{position:absolute;top:8px;width:220px;text-align:center;font-weight:700;font-size:18px}
+#stage svg{position:absolute;inset:0;fill:none;stroke:#566985;stroke-width:1.5}
+.m{position:absolute;width:214px}
+.m small{position:absolute;top:-14px;left:1px;font-size:11px;color:#8796ac}
+.s{display:flex;height:24px;background:#1a2538;border:1px solid #4a5a74;margin-top:-1px}
+.s:first-of-type{margin-top:0;border-radius:6px 6px 0 0}
+.s:last-of-type{border-radius:0 0 6px 6px}
+.s button{flex:1;min-width:0;background:none;border:0;color:#fff;font:500 10.5px Inter,system-ui,sans-serif;text-align:left;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.s button:disabled{color:#c3cede;cursor:default}
+.s button:not(:disabled):hover{background:#2a3c5c}
+.s input{width:30px;background:#26344c;border:0;border-left:1px solid #4a5a74;color:#fff;text-align:center;font:700 12px inherit}
+.s.win{background:#0f4a68;border-color:#35c8f2;position:relative}
+.s.lose button{color:#6f7f97;text-decoration:line-through}
+.final{width:227px;border:2px solid #e2b84a;border-radius:8px;background:#2a2414;padding:8px 9px 10px;box-shadow:0 0 22px #e2b84a66}
+.final h2{color:#f4cf65;font-size:17px}
+.final small{position:static;display:block;margin:4px 0}
+.final .s{height:28px;border-color:#b89440;border-radius:5px;margin-top:4px}
+.final .s button{text-align:center;font-size:12px}
+.final .s.win{background:#7a5c10;border-color:#ffd96a}
+#champ{position:absolute;left:1049px;top:356px;width:227px;text-align:center;color:#f4cf65;font-weight:800;font-size:15px}
+#champ span{display:block;font-size:11px;letter-spacing:2px}
+</style>
+<main id="wrap"><div id="fit"><div id="stage"></div></div></main>
+<script>
+const T=n=>'HARVENSTAR '+n, W=n=>({w:n});
+// [nomor, tim atas, tim bawah, x, y]
+const M=[
+ [1,T('LENATHEA 3'),T('SOULMATE 1'),69,81],
+ [2,T('CESTERA 1ST'),W(1),314,70],[3,T('INFINITY 1'),T('HOWLERS'),314,133],
+ [4,T('REVERSE EGO'),T('LENATHEA 2'),314,196],[5,T('CESTERA 2ND'),T('INFINITY 3'),314,259],
+ [6,T('SOULMATE 2'),T('LEVIATHAN 1'),314,322],[7,T('REVERSE EGO L2'),T('ETHEREA 1'),314,386],
+ [8,T('INFINITY 2'),T('BENEVOLENCE'),314,449],[9,T('LENATHEA 1'),T('KNIGHT'),314,512],
+ [10,W(2),W(3),560,102],[11,W(4),W(5),560,228],[12,W(6),W(7),560,354],[13,W(8),W(9),560,480],
+ [14,W(10),W(11),806,165],[15,W(12),W(13),806,417],
+ [16,W(14),W(15),1049,234]];
+const KEY='harvenstar-bracket';
+let S={};
+const stage=document.getElementById('stage');
+const BASE=M.flatMap(m=>[m[1],m[2]]).filter(x=>typeof x=='string');
+const teamAt=x=>BASE[(S.order||[])[BASE.indexOf(x)]??BASE.indexOf(x)];
+function resolve(){
+  const win={}, out={};
+  for(const [n,a,b] of M){
+    const t=[a,b].map(x=>typeof x=='string'?teamAt(x):win[x.w]||null);
+    const id=t.join('|');
+    let s=S[n];
+    if(s&&s.id!==id){delete S[n];s=null}
+    s=s||{id,score:['',''],pick:null};
+    const [p,q]=s.score;
+    let w=s.pick;
+    if(p!==''&&q!==''&&+p!==+q) w=+p>+q?0:1;
+    if(!t[0]||!t[1]) w=null;
+    win[n]=w==null?null:t[w];
+    out[n]={t,s,w};
+  }
+  return {win,out};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function draw(){
+  const {win,out}=resolve();
+  const foc=document.activeElement?.dataset?.k;
+  let h='';
+  [['PLAY-IN',58],['ROUND OF 16',303],['QUARTERFINALS',549],['SEMIFINALS',794],['GRAND FINAL',1051]].forEach(c=>h+=`<div class="col" style="left:${c[1]}px">${c[0]}</div>`);
+  let d='M283 105H298V106H314';
+  const join=(x,x2,a,b)=>d+=`M${x} ${a}H${x+16}V${b}H${x}M${x+16} ${(a+b)/2}H${x2}`;
+  [94,220,346,473].forEach((y,i)=>join(528,560,y,[157,283,410,536][i]));
+  join(774,806,126,252);join(774,806,378,504);join(1020,1049,189,441);
+  h+=`<svg width="1344" height="580"><path d="${d}"/></svg>`;
+  for(const [n,a,b,x,y] of M){
+    const o=out[n], f=n==16;
+    let r='';
+    [a,b].forEach((src,i)=>{
+      const name=o.t[i]||(n==2?'WINNER M1':'WINNER MATCH '+src.w);
+      const c=o.w==null?'':o.w===i?' win':' lose';
+      const ready=o.t[0]&&o.t[1];
+      r+=`<div class="s${c}"><button data-k="b${n}-${i}" data-n="${n}" data-i="${i}" title="${name}" aria-pressed="${o.w===i}" ${ready?'':'disabled'}>${name}</button><input data-k="i${n}-${i}" data-n="${n}" data-i="${i}" inputmode="numeric" maxlength="2" value="${o.s.score[i]}" aria-label="Skor ${name}" ${ready?'':'disabled'}></div>`;
+    });
+    h+=f?`<div class="m final" style="left:${x}px;top:${y}px"><h2>🏆 GRAND FINAL</h2><small>MATCH 16</small>${r}</div>`
+        :`<div class="m" style="left:${x}px;top:${y}px"><small>MATCH ${n}</small>${r}</div>`;
+  }
+  h+=`<div id="champ" style="top:${win[16]?180:196}px" aria-live="polite">👑<span>CHAMPION</span>${win[16]||''}</div>`;
+  stage.innerHTML=h;
+  if(foc){const e=stage.querySelector(`[data-k="${foc}"]`);e?.focus({preventScroll:true})}
+}
+function state(n){const o=resolve().out[n];return S[n]=o.s}
+stage.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const n=+b.dataset.n,i=+b.dataset.i,cur=resolve().out[n].w,s=state(n);
+  s.pick=cur===i?null:i; s.score=['','']; save(); draw();
+});
+stage.addEventListener('change',e=>{
+  if(e.target.tagName!='INPUT')return;
+  const s=state(+e.target.dataset.n);
+  s.score[+e.target.dataset.i]=e.target.value.replace(/\D/g,''); s.pick=null; save();
+  setTimeout(draw);
+});
+// tombol yang menghapus hasil harus diklik dua kali
+function action(id,needsConfirm,run){
+  const el=document.getElementById(id), label=el.textContent;
+  let armed;
+  const off=()=>{clearTimeout(armed);armed=0;el.textContent=label};
+  el.onclick=()=>{
+    if(!armed&&needsConfirm()){el.textContent='Hasil akan dihapus. Klik lagi';armed=setTimeout(off,3000);return}
+    off();run();save();draw();
+  };
+}
+const hasResults=()=>Object.keys(S).some(k=>k!='order'&&(S[k].pick!=null||S[k].score.join('')));
+action('shuffle',hasResults,()=>{
+  const o=BASE.map((_,i)=>i);
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  S={order:o};
+});
+action('orig',hasResults,()=>{S={}});
+action('reset',hasResults,()=>{S={order:S.order}});
+function fit(){
+  const k=Math.max(.75,Math.min(1.4,(document.documentElement.clientWidth-16)/1344));
+  stage.style.transform=`scale(${k})`;
+  const f=document.getElementById('fit');f.style.width=1344*k+'px';f.style.height=580*k+'px';
+}
+function start(data){
+  try{S=data.S||JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  draw();fit();addEventListener('resize',fit);
+}
+window.claude?.hot?.snapshot(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
